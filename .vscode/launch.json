@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Forest Fire Simulator", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/start.py", "console": "integratedTerminal", "subProcess": false }
+  ]
+}
