@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireLab · Agent-Based Forest Fire Workbench</title>
+<style>
+:root{--bg:#0a0e14;--s1:#111722;--s2:#171f2d;--line:#232d3f;--text:#e6ebf4;--mut:#8592a8;--acc:#ff6b2c;--ok:#3ecf8e;--blue:#4aa8ff;--warn:#ffc24b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{height:54px;display:flex;align-items:center;gap:28px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--s1);flex:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}.logo svg{width:28px;height:28px}
+.logo small{display:block;font-weight:500;font-size:10.5px;color:var(--mut);letter-spacing:.4px}
+nav{display:flex;gap:4px;height:100%}nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:0 14px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{color:var(--text);border-color:var(--acc)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:30px;color:var(--mut);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.pill.live .dot{background:var(--acc);box-shadow:0 0 10px var(--acc)}.pill.live{color:var(--text)}
+main{flex:1;min-height:0;display:none}main.on{display:grid}
+#sim{grid-template-columns:272px minmax(0,1fr) 330px}
+aside{background:var(--s1);overflow-y:auto;padding:14px 16px;border-right:1px solid var(--line)}aside.r{border:0;border-left:1px solid var(--line)}
+h3{font-size:10.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--mut);margin:16px 0 8px;font-weight:700}h3:first-child{margin-top:0}
+button.b{background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-weight:600;cursor:pointer}
+button.b:hover{border-color:#41506b}button.b.on{border-color:var(--acc);color:var(--acc);background:#2a1a14}
+button.go{background:var(--acc);border-color:var(--acc);color:#1d0a02}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g3{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+.f{margin-bottom:9px}.f label{display:flex;justify-content:space-between;color:#c3cbda}.f label b{color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:18px}
+select{width:100%;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit}
+.check{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}.check input{accent-color:var(--acc);width:16px;height:16px}
+#stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px;gap:10px}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bar .sp{flex:1}.bar span{color:var(--mut)}
+#wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#forest{border-radius:10px;border:1px solid var(--line);cursor:crosshair;display:block}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.k{background:var(--s2);border:1px solid var(--line);border-radius:9px;padding:7px 9px}.k b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.k small{color:var(--mut);font-size:10.5px}
+.chart{width:100%;height:128px;display:block;background:var(--s2);border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 2px;border-bottom:1px solid var(--line);text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--mut);font-weight:600}
+#log{max-height:110px;overflow-y:auto;color:var(--mut)}#log b{color:var(--text);margin-right:6px}
+.muted{color:var(--mut)}
+#exp{grid-template-columns:300px minmax(0,1fr)}.content{overflow-y:auto;padding:22px 28px;min-height:0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;margin-bottom:8px}#expchart{width:100%;height:360px;display:block}
+#doc{grid-template-columns:1fr 1fr;gap:16px;overflow-y:auto;padding:22px 28px;align-content:start}#doc .card{margin:0}
+#doc td:last-child{text-align:left}#doc td:first-child{color:var(--mut);width:28%;vertical-align:top}
+code{background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:block;color:var(--warn);margin:8px 0;white-space:pre-wrap}
+@media(max-width:1150px){#sim{grid-template-columns:232px minmax(0,1fr) 250px}aside{padding:12px}[data-tool]{padding:6px 9px;font-size:12px}#hint{display:none}.g2 .b{padding:7px 4px;white-space:nowrap}header nav button{padding-left:10px;padding-right:10px}.logo small{display:none}}
+</style></head><body>
+<header>
+ <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2a1a14"/><path d="M16 5c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-2 1-6 2-10z" fill="#ff6b2c"/><path d="M16 18c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 2-3 4-6z" fill="#ffc24b"/></svg><div>FireLab<small>AGENT-BASED FOREST FIRE WORKBENCH</small></div></div>
+ <nav><button class="on" data-tab="sim">Simulation</button><button data-tab="exp">Experiments</button><button data-tab="doc">Model description</button></nav>
+ <div class="pill" id="pill"><span class="dot"></span><span id="status">Ready</span></div>
+</header>
+
+<main id="sim" class="on">
+<aside>
+ <h3>Run control</h3><div class="g3"><button class="b" id="setup">Setup</button><button class="b go" id="go">▶ Go</button><button class="b" id="step">Step</button></div>
+ <div class="f" style="margin-top:8px"><label>Speed <b id="speedv">12 steps/s</b></label><input type="range" id="speed" min="1" max="30" value="12"></div>
+ <h3>Scenarios</h3><div class="g2"><button class="b" data-p="base">Baseline</button><button class="b" data-p="storm">Dry storm</button><button class="b" data-p="humid">Humid day</button><button class="b" data-p="crew">Fire crew</button><button class="b" data-p="spot">Ember jumps</button><button class="b" data-p="mixed">Mixed forest</button></div>
+ <h3>Environment</h3><div id="c_env"></div>
+ <div class="check">Mixed tree species<input type="checkbox" id="mixed_species"></div>
+ <h3>Weather</h3><div id="c_wx"></div>
+ <h3>Firefighter agents</h3><div id="c_ag"></div>
+ <div class="f"><label>Strategy</label><select id="strategy"><option value="nearest">Attack nearest fire</option><option value="head">Attack the fire head (downwind)</option></select></div>
+ <h3>Reproducibility</h3><div class="f"><label>Random seed <b id="seedv"></b></label><button class="b" id="newseed" style="width:100%">New random seed</button></div>
+</aside>
+<section id="stage">
+ <div class="bar"><span>Mouse tool:</span><button class="b on" data-tool="inspect">Inspect agent</button><button class="b" data-tool="ignite">Ignite</button><button class="b" data-tool="firebreak">Draw firebreak</button><button class="b" data-tool="firefighter">Add firefighter</button><span class="sp"></span><span id="hint">Click a tree or firefighter to inspect it</span></div>
+ <div id="wrap"><canvas id="forest"></canvas></div>
+ <div class="legend"><span><i style="background:#2e8b57"></i>Healthy</span><span><i style="background:#1f6f5c"></i>Pine</span><span><i style="background:#86a83b"></i>Oak</span><span><i style="background:#ff6b2c"></i>Burning</span><span><i style="background:#3b404a"></i>Burnt</span><span><i style="background:#4aa8ff"></i>Saved</span><span><i style="background:#c79a62"></i>Firebreak</span><span><i style="background:#fff;border-radius:50%"></i>Firefighter</span></div>
+</section>
+<aside class="r">
+ <h3>Monitors</h3><div class="kpis" id="kpis"></div>
+ <h3>Tree population</h3><canvas class="chart" id="ch1"></canvas>
+ <h3>Active fire front</h3><canvas class="chart" id="ch2" style="height:90px"></canvas>
+ <h3>Firefighter agents</h3><table id="crew"></table>
+ <h3>Agent inspector</h3><table id="insp"><tr><td class="muted">Nothing selected</td><td></td></tr></table>
+ <h3>Event log</h3><div id="log"></div>
+</aside>
+</main>
+
+<main id="exp">
+<aside>
+ <h3>Batch experiment</h3>
+ <div class="f"><label>Vary this parameter</label><select id="e_param"><option value="density">Tree density</option><option value="humidity">Humidity</option><option value="wind_speed">Wind speed</option><option value="firefighters">Number of firefighters</option><option value="delay">Response delay</option><option value="embers">Ember probability</option></select></div>
+ <div class="f"><label>Runs per value <b id="e_runsv">10</b></label><input type="range" id="e_runs" min="3" max="30" value="10"></div>
+ <button class="b go" id="e_go" style="width:100%">▶ Run experiment</button>
+ <p class="muted" style="margin-top:10px">All other settings come from the Simulation tab. Run it twice with different settings to compare the lines.</p>
+ <button class="b" id="e_clear" style="width:100%;margin-top:8px">Clear chart</button>
+ <button class="b" id="e_csv" style="width:100%;margin-top:6px">Export CSV</button>
+</aside>
+<div class="content">
+ <div class="card"><h2 id="e_title">Trees burnt (%)</h2><canvas id="expchart"></canvas><div class="legend" id="e_legend"></div></div>
+ <div class="card"><h2>Results</h2><table id="e_table"><tr><td class="muted">No experiment run yet</td><td></td></tr></table></div>
+</div>
+</main>
+
+<main id="doc">
+ <div class="card"><h2>Problem</h2><p>A forest fire grows from local events. The model asks how fuel, weather and response change the damage, which cannot be tested on a real forest.</p></div>
+ <div class="card"><h2>Environment</h2><p>An 80 × 80 grid without wrap-around. Each cell is empty, a firebreak, or holds one tree. Trees have eight neighbours. Wind and humidity are the same everywhere. One step updates all agents once.</p></div>
+ <div class="card"><h2>Tree agent (fixed)</h2><table><tr><td>Attributes</td><td>position, state (healthy, burning, burnt, saved), species (standard, pine, oak), ignition step</td></tr><tr><td>Behaviour</td><td>While burning, tries to ignite healthy neighbours, may throw an ember downwind, then becomes burnt</td></tr><tr><td>Flammability</td><td>standard 1.0, pine 1.25, oak 0.7</td></tr></table></div>
+ <div class="card"><h2>Firefighter agent (mobile)</h2><table><tr><td>Attributes</td><td>position, speed 2, success 0.9, strategy, status, trees extinguished</td></tr><tr><td>Behaviour</td><td>After the delay, chooses a burning tree, moves towards it and puts out fire in the surrounding 3 × 3 block</td></tr><tr><td>Strategies</td><td>nearest fire, or fire head (prefers downwind trees)</td></tr></table></div>
+ <div class="card"><h2>Interaction rules</h2><p>1. Firefighters act. 2. Burning trees spread fire at the same time. 3. Embers may jump downwind. 4. Burning trees burn out.</p><code>p = min(1, 0.58 × exp[V(0.045 + 0.131(cos θ − 1))] × (1 − 0.7H) × species)</code><p class="muted">V wind speed, θ angle to the wind, H humidity. Wind term from Alexandridis et al. (2008). Humidity, species and ember values are our assumptions.</p></div>
+ <div class="card"><h2>What to observe</h2><p>Emergence: no agent sees the whole forest, yet a tipping point appears as tree density rises. This is a teaching model and has not been validated against real fires.</p></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const P={c_env:[["density","Tree density",.3,.95,.05,.75,v=>Math.round(v*100)+"%"]],
+c_wx:[["humidity","Humidity",0,.7,.05,.2,v=>Math.round(v*100)+"%"],["wind_speed","Wind speed",0,10,1,0,v=>v+" m/s"],["wind_dir","Wind blows to",0,315,45,0,v=>["East","North-east","North","North-west","West","South-west","South","South-east"][v/45]],["embers","Ember probability",0,.2,.01,0,v=>Math.round(v*100)+"%"]],
+c_ag:[["firefighters","Number of firefighters",0,40,1,0,v=>v],["delay","Response delay",0,30,1,5,v=>v+" steps"]]};
+const FMT={},DEF={};
+for(const [box,list] of Object.entries(P))for(const [k,n,a,b,s,v,f] of list){FMT[k]=f;DEF[k]=v;$(box).insertAdjacentHTML("beforeend",`<div class="f"><label for="${k}">${n} <b id="${k}v">${f(v)}</b></label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></div>`);}
+for(const k in FMT){$(k).oninput=()=>$(k+"v").textContent=FMT[k](+$(k).value);$(k).onchange=()=>setup();}
+let seed=42,state=null,playing=false,hist=[],gen=0,tool="inspect",sel=null,busy=false;
+const params=()=>{const o={seed,mixed_species:$("mixed_species").checked,strategy:$("strategy").value};for(const k in FMT)o[k]=+$(k).value;return o;};
+async function api(path,body){const r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);return r.json();}
+function status(){$("pill").className="pill"+(playing?" live":"");$("status").textContent=playing?"Running · step "+state.step:state&&!state.running?"Fire is out · step "+state.step:"Ready";$("go").textContent=playing?"❚❚ Pause":"▶ Go";}
+async function setup(){const id=++gen;playing=false;$("seedv").textContent=seed;const s=await api("new",params());if(id!==gen)return;hist=[];sel=null;$("insp").innerHTML='<tr><td class="muted">Nothing selected</td><td></td></tr>';show(s);}
+async function step(){const id=gen;const s=await api("step");if(id===gen){show(s);if(sel)inspect();}}
+async function inspect(){const d=await api("inspect",sel);$("insp").innerHTML=Object.entries(d).map(([k,v])=>`<tr><td class="muted">${k}</td><td>${v}</td></tr>`).join("");}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return null;cv.width=r.width*d;cv.height=r.height*d;const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function draw(){const s=state;if(!s)return;const w=$("wrap"),side=Math.max(200,Math.floor(Math.min(w.clientWidth,w.clientHeight))),cv=$("forest");cv.style.width=cv.style.height=side+"px";const f=fit(cv);if(!f)return;const [g]=f,n=s.width,c=side/n;
+ g.fillStyle="#0e131c";g.fillRect(0,0,side,side);const col=["#0e131c","#2e8b57","#ff6b2c","#3b404a","#4aa8ff","#c79a62"];
+ for(let i=0;i<s.cells.length;i++){const v=+s.cells[i];if(!v)continue;const x=(i%n)*c,y=(s.height-1-Math.floor(i/n))*c;g.fillStyle=v===1?["#2e8b57","#1f6f5c","#86a83b"][+s.species[i]]:col[v];g.fillRect(x+.4,y+.4,c-.8,c-.8);
+  if(v===2){g.fillStyle="#ffc24b";g.fillRect(x+c*.28,y+c*.28,c*.44,c*.44);}}
+ for(const a of s.firefighters){const x=(a.x+.5)*c,y=(s.height-a.y-.5)*c;g.beginPath();g.arc(x,y,c*.95,0,7);g.fillStyle=a.status==="fighting"?"#4aa8ff":"#fff";g.fill();g.lineWidth=2;g.strokeStyle="#e5484d";g.stroke();}
+ if(sel){g.strokeStyle="#ffc24b";g.lineWidth=2;g.strokeRect(sel.x*c-3,(s.height-1-sel.y)*c-3,c+6,c+6);}
+ if(+$("wind_speed").value){const a=+$("wind_dir").value*Math.PI/180;g.save();g.translate(side-34,34);g.fillStyle="#0a0e14cc";g.beginPath();g.arc(0,0,24,0,7);g.fill();g.rotate(-a);g.strokeStyle=g.fillStyle="#ffc24b";g.lineWidth=3;g.beginPath();g.moveTo(-13,0);g.lineTo(8,0);g.stroke();g.beginPath();g.moveTo(16,0);g.lineTo(5,-7);g.lineTo(5,7);g.fill();g.restore();}}
+function lines(cv,series,max,xmax){const f=fit(cv);if(!f)return;const [g,W,H]=f;g.font="10px sans-serif";g.fillStyle="#8592a8";g.strokeStyle="#232d3f";
+ for(let i=0;i<=2;i++){const y=8+(H-22)*i/2;g.beginPath();g.moveTo(36,y);g.lineTo(W-6,y);g.stroke();g.fillText(Math.round(max*(1-i/2)),6,y+3);}g.fillText("step "+xmax,W-46,H-3);
+ for(const [pts,color] of series){g.beginPath();g.strokeStyle=color;g.lineWidth=2;pts.forEach(([x,y],i)=>{const px=36+(W-42)*x/xmax,py=8+(H-22)*(1-y/max);i?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();}}
+function show(s){state=s;draw();
+ $("kpis").innerHTML=[[s.step,"Step","#e6ebf4"],[s.burnt_pct.toFixed(1)+"%","Burnt","#ff6b2c"],[s.burning,"Burning","#ffc24b"],[s.healthy,"Healthy","#3ecf8e"],[s.saved,"Saved","#4aa8ff"],[s.ember_fires,"Spot fires","#e6ebf4"]].map(([v,n,c])=>`<div class="k"><b style="color:${c}">${v}</b><small>${n}</small></div>`).join("");
+ if(!hist.length||hist[hist.length-1].step!==s.step)hist.push(s);else hist[hist.length-1]=s;const xm=Math.max(20,s.step),h=k=>hist.map(q=>[q.step,q[k]]);
+ lines($("ch1"),[[h("healthy"),"#3ecf8e"],[h("burnt"),"#8592a8"],[h("saved"),"#4aa8ff"]],Math.max(1,s.trees),xm);lines($("ch2"),[[h("burning"),"#ff6b2c"]],Math.max(10,s.peak),xm);
+ const n={waiting:0,idle:0,moving:0,fighting:0};s.firefighters.forEach(a=>n[a.status]++);$("crew").innerHTML=s.firefighters.length?Object.entries(n).map(([k,v])=>`<tr><td class="muted">${k}</td><td>${v}</td></tr>`).join(""):'<tr><td class="muted">No firefighters in this run</td><td></td></tr>';
+ $("log").innerHTML=s.events.slice().reverse().map(([t,m])=>`<div><b>t=${t}</b>${m}</div>`).join("")||"No events yet";
+ if(!s.running)playing=false;status();}
+async function loop(){if(playing&&!busy){busy=true;try{await step();}catch(e){playing=false;$("status").textContent="Server stopped";}busy=false;}setTimeout(loop,1000/$("speed").value);}
+$("speed").oninput=()=>$("speedv").textContent=$("speed").value+" steps/s";
+$("go").onclick=async()=>{if(!playing&&state&&!state.running)await setup();playing=!playing;status();};
+$("setup").onclick=setup;$("step").onclick=()=>{playing=false;step();};$("newseed").onclick=()=>{seed=Math.floor(Math.random()*100000);setup();};
+$("mixed_species").onchange=setup;$("strategy").onchange=setup;
+const PRE={base:{},storm:{density:.85,humidity:0,wind_speed:4,embers:.08},humid:{humidity:.5},crew:{density:.8,firefighters:12},spot:{density:.85,wind_speed:5,embers:.15},mixed:{mixed:true}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const q=PRE[b.dataset.p];for(const k in FMT){$(k).value=q[k]??DEF[k];$(k).oninput();}$("mixed_species").checked=!!q.mixed;setup();});
+const HINT={inspect:"Click a tree or firefighter to inspect it",ignite:"Click a healthy tree to set it on fire",firebreak:"Drag to cut trees and block the fire",firefighter:"Click to place a new firefighter"};
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("on",x===b));$("hint").textContent=HINT[tool];});
+let down=false,lastCell="",queue=Promise.resolve();
+function use(e){const r=$("forest").getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*state.width),y=state.height-1-Math.floor((e.clientY-r.top)/r.height*state.height);if(x<0||y<0||x>=state.width||y>=state.height||lastCell===x+","+y)return;lastCell=x+","+y;
+ if(tool==="inspect"){sel={x,y};draw();inspect();}else{const t=tool;queue=queue.then(()=>api("tool",{tool:t,x,y})).then(show).catch(()=>{});}}
+$("forest").onpointerdown=e=>{down=true;lastCell="";use(e);};onpointerup=()=>down=false;$("forest").onpointermove=e=>{if(down&&tool==="firebreak")use(e);};
+onresize=()=>{if(state){show(state);expDraw();}};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===b.dataset.tab));playing=false;status();if(b.dataset.tab==="sim")show(state);else expDraw();});
+const VALUES={density:[.4,.5,.55,.6,.65,.7,.8,.9],humidity:[0,.1,.2,.3,.4,.5,.6,.7],wind_speed:[0,2,4,6,8,10],firefighters:[0,2,5,10,20,40],delay:[0,5,10,15,20,25],embers:[0,.02,.05,.1,.15,.2]};
+const COLORS=["#ff6b2c","#4aa8ff","#3ecf8e","#ffc24b","#c084fc"];let exps=[],expBusy=false;
+$("e_runs").oninput=()=>$("e_runsv").textContent=$("e_runs").value;
+function expDraw(){const f=fit($("expchart"));if(!f)return;const [g,W,H]=f;g.font="12px sans-serif";g.fillStyle="#8592a8";g.strokeStyle="#232d3f";
+ for(let i=0;i<=5;i++){const y=12+(H-52)*i/5;g.beginPath();g.moveTo(44,y);g.lineTo(W-10,y);g.stroke();g.fillText(100-20*i,12,y+4);}
+ const p=$("e_param").value,xs=VALUES[p],X=i=>60+(W-90)*i/(xs.length-1),Y=v=>12+(H-52)*(1-v/100);xs.forEach((v,i)=>{g.fillStyle="#8592a8";g.fillText(FMT[p](v),X(i)-12,H-20);});
+ exps.filter(e=>e.param===p).forEach((e,n)=>{g.strokeStyle=g.fillStyle=COLORS[n%5];g.lineWidth=2.5;g.beginPath();e.rows.forEach((r,i)=>i?g.lineTo(X(i),Y(r.mean)):g.moveTo(X(i),Y(r.mean)));g.stroke();e.rows.forEach((r,i)=>{g.beginPath();g.moveTo(X(i),Y(Math.max(0,r.mean-r.sd)));g.lineTo(X(i),Y(Math.min(100,r.mean+r.sd)));g.stroke();g.beginPath();g.arc(X(i),Y(r.mean),4,0,7);g.fill();});});
+ $("e_legend").innerHTML=exps.filter(e=>e.param===p).map((e,n)=>`<span><i style="background:${COLORS[n%5]}"></i>${e.label}</span>`).join("");}
+function expTable(){const p=$("e_param").value,l=exps.filter(e=>e.param===p);$("e_table").innerHTML=l.length?"<tr><th>Series</th><th>Value</th><th>Mean burnt</th><th>Std. dev.</th><th>Mean steps</th></tr>"+l.flatMap(e=>e.rows.map(r=>`<tr><td>${e.label}</td><td>${FMT[p](r.value)}</td><td>${r.mean.toFixed(1)}%</td><td>${r.sd.toFixed(1)}</td><td>${r.steps.toFixed(0)}</td></tr>`)).join(""):'<tr><td class="muted">No experiment run yet</td><td></td></tr>';}
+$("e_param").onchange=()=>{expDraw();expTable();};
+$("e_go").onclick=async()=>{if(expBusy)return;expBusy=true;$("e_go").textContent="Running…";const p=$("e_param").value,base=params(),runs=+$("e_runs").value;
+ const lab=Object.keys(FMT).filter(k=>k!==p&&base[k]!==DEF[k]).map(k=>k.replace("_"," ")+" "+FMT[k](base[k])).concat(base.mixed_species?["mixed species"]:[],base.strategy==="head"?["head attack"]:[]).join(", ")||"default settings";
+ const e={param:p,label:`#${exps.length+1} ${lab}`,rows:[]};exps.push(e);
+ try{for(const v of VALUES[p]){const out=[];for(let s=0;s<runs;s++)out.push(await api("run",{...base,[p]:v,seed:s}));const b=out.map(o=>o.burnt_pct),m=b.reduce((a,c)=>a+c)/runs;e.rows.push({value:v,mean:m,sd:Math.sqrt(b.reduce((a,c)=>a+(c-m)**2,0)/(runs-1)),steps:out.reduce((a,o)=>a+o.duration,0)/runs});expDraw();expTable();}}finally{expBusy=false;$("e_go").textContent="▶ Run experiment";}};
+$("e_clear").onclick=()=>{if(!expBusy){exps=[];expDraw();expTable();}};
+$("e_csv").onclick=()=>{const t="experiment,parameter,value,mean_burnt_pct,std,mean_steps\n"+exps.flatMap(e=>e.rows.map(r=>`"${e.label}",${e.param},${r.value},${r.mean.toFixed(2)},${r.sd.toFixed(2)},${r.steps.toFixed(1)}`)).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="experiment.csv";a.click();};
+setup().then(loop);
+</script></body></html>
