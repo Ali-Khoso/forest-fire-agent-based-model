@@ -1,0 +1,18 @@
+feature,setting,mean_burnt_percent
+embers,"wind 4, ember probability 0.0",39.8
+embers,"wind 4, ember probability 0.05",37.6
+embers,"wind 4, ember probability 0.1",41.1
+embers,"wind 6, ember probability 0.0",21.6
+embers,"wind 6, ember probability 0.05",23.7
+embers,"wind 6, ember probability 0.1",22.3
+embers,"wind 10, ember probability 0.0",13.9
+embers,"wind 10, ember probability 0.05",14.5
+embers,"wind 10, ember probability 0.1",16.6
+species,mixed=False,88.9
+species,mixed=True,81.3
+strategy,"nearest, 5 firefighters",20.9
+strategy,"nearest, 10 firefighters",5.8
+strategy,"nearest, 20 firefighters",3.3
+strategy,"head, 5 firefighters",32.1
+strategy,"head, 10 firefighters",5.8
+strategy,"head, 20 firefighters",3.7
