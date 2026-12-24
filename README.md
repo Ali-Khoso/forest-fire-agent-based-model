@@ -14,6 +14,17 @@ CS486 Agent-Based Modelling, PBL project. Instructor: Noushin Saba.
 
 Trees and firefighters on an 80x80 grid, built with Python and Mesa 3.
 
+## Download the project
+
+**Clone it with Git:**
+
+```bash
+git clone https://github.com/Ali-Khoso/forest-fire-agent-based-model.git
+cd forest-fire-agent-based-model
+```
+
+**Or download it without Git:** click the green **Code** button at the top of this page, choose **Download ZIP**, extract it and open the `forest-fire-agent-based-model-main` folder.
+
 ## Run it
 Easiest: open this folder in VS Code, choose **Terminal > Run Build Task**.
 Or run `python3 start.py`. On the first run it installs the packages (needs internet),
